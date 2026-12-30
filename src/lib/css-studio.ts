@@ -1,6 +1,18 @@
 import { bestText, contrastRatio, grade, parseHex, type Grade } from "@/lib/color";
 
-export type CssKind = "boton" | "tarjeta" | "alerta" | "insignia" | "campo" | "atajo";
+export type CssKind =
+  | "boton"
+  | "tarjeta"
+  | "alerta"
+  | "insignia"
+  | "campo"
+  | "atajo"
+  | "hero"
+  | "precio"
+  | "cita"
+  | "barra"
+  | "enlace"
+  | "pie";
 
 export type CssDesign = {
   kind: CssKind;
@@ -29,6 +41,12 @@ export const CSS_KINDS: { id: CssKind; label: string }[] = [
   { id: "insignia", label: "INSIGNIA" },
   { id: "campo", label: "CAMPO" },
   { id: "atajo", label: "ATAJO" },
+  { id: "hero", label: "HERO" },
+  { id: "precio", label: "PRECIO" },
+  { id: "cita", label: "CITA" },
+  { id: "barra", label: "BARRA" },
+  { id: "enlace", label: "ENLACE" },
+  { id: "pie", label: "PIE" },
 ];
 
 export const DEFAULT_CSS: CssDesign = {
@@ -58,6 +76,12 @@ export const KIND_PRESET: Record<CssKind, Partial<CssDesign>> = {
   insignia: { pad: 6, radius: 999, borderW: 1, uppercase: true, size: 11, tracking: 12, shadow: "none" },
   campo: { pad: 12, radius: 0, borderW: 1, uppercase: false, size: 13, tracking: 0, shadow: "none" },
   atajo: { pad: 8, radius: 2, borderW: 1, uppercase: true, size: 12, tracking: 8, shadow: "dura" },
+  hero: { pad: 28, radius: 0, borderW: 1, uppercase: false, size: 16, tracking: 0, shadow: "none" },
+  precio: { pad: 22, radius: 0, borderW: 2, uppercase: false, size: 14, tracking: 0, shadow: "dura" },
+  cita: { pad: 18, radius: 0, borderW: 0, uppercase: false, size: 15, tracking: 0, shadow: "none" },
+  barra: { pad: 12, radius: 0, borderW: 1, uppercase: true, size: 13, tracking: 6, shadow: "none" },
+  enlace: { pad: 2, radius: 0, borderW: 2, uppercase: false, size: 15, tracking: 0, shadow: "none" },
+  pie: { pad: 14, radius: 0, borderW: 1, uppercase: false, size: 12, tracking: 0, shadow: "none" },
 };
 
 function slot(hexes: string[], index: number): string {
@@ -94,7 +118,7 @@ export function buildPiece(design: CssDesign, hexes: string[]): { html: string; 
   const transform = design.uppercase ? "uppercase" : "none";
   const shadow = shadowCss(design.shadow, c.accent);
   const radius = `${design.radius}px`;
-  const left = design.kind === "alerta" ? Math.max(design.borderW, 4) : design.borderW;
+  const left = design.kind === "alerta" || design.kind === "cita" ? Math.max(design.borderW, 4) : design.borderW;
 
   const shared = `.meow-ui {
   --p-bg: ${c.bg};
@@ -178,7 +202,35 @@ export function buildPiece(design: CssDesign, hexes: string[]): { html: string; 
   text-transform: none;
   letter-spacing: 0;
 }
-.meow-input:focus { outline: 1px solid var(--p-accent); }`;
+.meow-input:focus { outline: 1px solid var(--p-accent); }
+.meow-display { font-size: 2.1em; line-height: 1.05; }
+.meow-price {
+  margin: 0.15em 0 0;
+  font-size: 2em;
+  font-weight: 700;
+  color: var(--p-accent);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.meow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8em;
+  width: min(100%, 40rem);
+}
+.meow-bar .meow-title { font-size: 1em; margin-right: auto; }
+.meow-bar .meow-action,
+.meow-bar .meow-body { margin-top: 0; }
+a.meow-link {
+  display: inline-block;
+  background: transparent;
+  border-width: 0 0 ${Math.max(1, design.borderW)}px;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.12em 0;
+  text-decoration: none;
+}`;
 
   const label = esc(design.label || "meow");
   const kicker = esc(design.kicker || "LAB");
@@ -192,6 +244,8 @@ export function buildPiece(design: CssDesign, hexes: string[]): { html: string; 
     html = `<span class="meow-ui">${label}</span>`;
   } else if (design.kind === "atajo") {
     html = `<kbd class="meow-ui">${label}</kbd>`;
+  } else if (design.kind === "enlace") {
+    html = `<a class="meow-ui meow-link" href="#${label}">${label}</a>`;
   } else if (design.kind === "alerta") {
     html = `<div class="meow-ui" role="status">
   <strong class="meow-title">${title}</strong>
@@ -202,6 +256,37 @@ export function buildPiece(design: CssDesign, hexes: string[]): { html: string; 
   <span class="meow-kicker">${title}</span>
   <input class="meow-input" type="text" placeholder="${label}" />
 </label>`;
+  } else if (design.kind === "hero") {
+    html = `<section class="meow-ui">
+  <p class="meow-kicker">${kicker}</p>
+  <h1 class="meow-title meow-display">${title}</h1>
+  <p class="meow-body">${body}</p>
+  <button class="meow-action" type="button">${label}</button>
+</section>`;
+  } else if (design.kind === "precio") {
+    html = `<article class="meow-ui">
+  <p class="meow-kicker">${kicker}</p>
+  <h2 class="meow-title">${title}</h2>
+  <p class="meow-price">${label}</p>
+  <p class="meow-body">${body}</p>
+  <button class="meow-action" type="button">ELEGIR</button>
+</article>`;
+  } else if (design.kind === "cita") {
+    html = `<blockquote class="meow-ui">
+  <p class="meow-body">${body}</p>
+  <footer class="meow-kicker">${title}</footer>
+</blockquote>`;
+  } else if (design.kind === "barra") {
+    html = `<nav class="meow-ui meow-bar">
+  <strong class="meow-title">${title}</strong>
+  <span class="meow-kicker">${kicker}</span>
+  <a class="meow-action" href="#">${label}</a>
+</nav>`;
+  } else if (design.kind === "pie") {
+    html = `<footer class="meow-ui meow-bar">
+  <p class="meow-body">${body}</p>
+  <span class="meow-kicker">${kicker}</span>
+</footer>`;
   } else {
     html = `<article class="meow-ui">
   <p class="meow-kicker">${kicker}</p>

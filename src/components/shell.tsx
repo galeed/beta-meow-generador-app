@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { AsciiPanel } from "@/components/ascii-panel";
 import { CssPanel } from "@/components/css-panel";
+import { GitPanel } from "@/components/git-panel";
+import { JsPanel } from "@/components/js-panel";
 import { PalettePanel } from "@/components/palette-panel";
+import { TablePanel } from "@/components/table-panel";
+import { VectorPanel } from "@/components/vector-panel";
 import { Btn, Kbd } from "@/components/ui";
 import { useLab, type LabId, type ThemeId } from "@/lib/lab-state";
 
@@ -9,13 +13,19 @@ const LABS: { id: LabId; label: string; key: string }[] = [
   { id: "paleta", label: "PALETA", key: "1" },
   { id: "ascii", label: "ASCII", key: "2" },
   { id: "css", label: "CSS", key: "3" },
+  { id: "svg", label: "SVG", key: "4" },
+  { id: "tabla", label: "TABLA", key: "5" },
+  { id: "js", label: "JS", key: "6" },
+  { id: "git", label: "GIT", key: "7" },
 ];
 
-const THEMES: { id: ThemeId; label: string }[] = [
-  { id: "green", label: "VERDE" },
-  { id: "amber", label: "ÁMBAR" },
-  { id: "cyan", label: "CIAN" },
-  { id: "mono", label: "MONO" },
+const THEMES: { id: ThemeId; label: string; dot: string }[] = [
+  { id: "green", label: "FÓSFORO", dot: "#00ff66" },
+  { id: "amber", label: "ÁMBAR", dot: "#ffb000" },
+  { id: "cyan", label: "CIAN", dot: "#00f0ff" },
+  { id: "dracula", label: "DRÁCULA", dot: "#bd93f9" },
+  { id: "mono", label: "MONO", dot: "#eeeeee" },
+  { id: "cappuccino", label: "CAFÉ", dot: "#e69a58" },
 ];
 
 function Clock() {
@@ -49,8 +59,31 @@ export function Shell() {
             <p className="min-w-0 text-xs font-bold text-bright sm:text-sm">
               meow@generador — <span className="text-accent">MEOW GENERADOR APP</span>
             </p>
-            <p className="ml-auto hidden text-xs text-dim sm:block">TUI_ENGINE · paleta / ascii / css</p>
+            <p className="ml-auto hidden text-xs text-dim lg:block">TUI_ENGINE · paleta / ascii / css / svg / tabla / js / git</p>
           </header>
+
+          <div
+            className="flex flex-wrap items-center gap-1 border-b border-border bg-status px-2 py-1"
+            role="radiogroup"
+            aria-label="Tema de color"
+          >
+            {THEMES.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                role="radio"
+                aria-checked={state.theme === theme.id}
+                onClick={() => lab.setTheme(theme.id)}
+                className={
+                  "inline-flex min-h-11 items-center gap-2 px-2 text-xs font-bold " +
+                  (state.theme === theme.id ? "text-bright" : "text-dim")
+                }
+              >
+                <span className="size-2.5 rounded-full" style={{ background: theme.dot }} aria-hidden />
+                {theme.label}
+              </button>
+            ))}
+          </div>
 
           <div className="border-b border-border px-3 py-4 sm:px-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -58,7 +91,7 @@ export function Shell() {
                 <p className="text-xs font-bold text-accent">root@meow-lab:~$ ./generador</p>
                 <h1 className="mt-1 text-xl font-bold tracking-wide text-bright sm:text-2xl">MEOW GENERADOR APP</h1>
                 <p className="mt-1 max-w-xl text-sm text-fg">
-                  Cinco muestras con candado, contraste y variables CSS. ASCII con o sin color. La pieza se diseña y el HTML aparece.
+                  Paleta, ASCII, CSS, SVG, tablas y JS. También un kit de GitHub para compilar APK, Linux, Windows y macOS.
                 </p>
               </div>
               <pre className="hidden text-xs leading-none text-fg md:block" aria-hidden>
@@ -87,26 +120,15 @@ export function Shell() {
             {state.lab === "paleta" ? <PalettePanel /> : null}
             {state.lab === "ascii" ? <AsciiPanel /> : null}
             {state.lab === "css" ? <CssPanel /> : null}
+            {state.lab === "svg" ? <VectorPanel /> : null}
+            {state.lab === "tabla" ? <TablePanel /> : null}
+            {state.lab === "js" ? <JsPanel /> : null}
+            {state.lab === "git" ? <GitPanel /> : null}
           </main>
 
           <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-status px-3 py-2 text-xs text-dim">
             <span className="font-bold text-fg">STATUS 200 · {state.notice}</span>
             <span className="flex flex-wrap items-center gap-3">
-              <span className="flex gap-1">
-                {THEMES.map((theme) => (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    onClick={() => lab.setTheme(theme.id)}
-                    className={
-                      "min-h-11 px-2 font-bold " +
-                      (state.theme === theme.id ? "text-accent" : "text-dim hover:text-bright")
-                    }
-                  >
-                    {theme.label}
-                  </button>
-                ))}
-              </span>
               <Clock />
               <span className="font-bold text-accent">MEOW v1.0</span>
             </span>
@@ -130,13 +152,13 @@ export function Shell() {
               <span className="text-accent">{"> "}</span>ATAJOS
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-fg">
-              <li><Kbd>ALT</Kbd> + <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> cambiar laboratorio</li>
+              <li><Kbd>ALT</Kbd> + <Kbd>1</Kbd> … <Kbd>7</Kbd> cambiar laboratorio</li>
               <li><Kbd>ESPACIO</Kbd> / <Kbd>R</Kbd> aleatorizar lo que no esté bloqueado</li>
               <li><Kbd>1-5</Kbd> bloqueo · <Kbd>←</Kbd> <Kbd>→</Kbd> muestra activa</li>
               <li><Kbd>ENTER</Kbd> hex · <Kbd>U</Kbd> rgb · <Kbd>S</Kbd> hsl · <Kbd>C</Kbd> variables</li>
               <li><Kbd>Z</Kbd> deshacer · <Kbd>M</Kbd> siguiente armonía</li>
               <li>ASCII: <Kbd>C</Kbd> plano · <Kbd>A</Kbd> ANSI · <Kbd>D</Kbd> txt</li>
-              <li>CSS: <Kbd>C</Kbd> copia HTML y CSS juntos</li>
+              <li>CSS, tabla y JS: <Kbd>C</Kbd> copia el código. SVG: <Kbd>C</Kbd> copia el dibujo. GIT: <Kbd>C</Kbd> copia el archivo.</li>
               <li><Kbd>ESC</Kbd> cierra esto</li>
             </ul>
             <div className="mt-4">

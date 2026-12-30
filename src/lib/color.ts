@@ -6,7 +6,12 @@ export type Harmony =
   | "complementaria"
   | "triadica"
   | "monocroma"
-  | "dividida";
+  | "dividida"
+  | "degradado"
+  | "neon"
+  | "mosaico"
+  | "pastel"
+  | "tierra";
 
 export const HARMONIES: { id: Harmony; label: string }[] = [
   { id: "aleatoria", label: "ALEATORIA" },
@@ -15,6 +20,11 @@ export const HARMONIES: { id: Harmony; label: string }[] = [
   { id: "triadica", label: "TRÍADA" },
   { id: "monocroma", label: "MONO" },
   { id: "dividida", label: "DIVIDIDA" },
+  { id: "degradado", label: "DEGRADADO" },
+  { id: "neon", label: "NEÓN" },
+  { id: "mosaico", label: "MOSAICO" },
+  { id: "pastel", label: "PASTEL" },
+  { id: "tierra", label: "TIERRA" },
 ];
 
 export const INITIAL_SWATCHES: Swatch[] = [
@@ -125,11 +135,25 @@ export function bestText(bg: string): "#000000" | "#FFFFFF" {
 
 export function paletteCss(hexes: string[], prefix: string): string {
   const name = prefix.replace(/[^a-zA-Z0-9-_]/g, "").replace(/^-+/, "") || "meow";
-  const lines = hexes.map((hex, i) => {
-    const safe = parseHex(hex) ?? BLACK;
-    return `  --${name}-${i + 1}: ${safe}; /* ${formatRgb(safe)} · ${formatHsl(safe)} */`;
-  });
+  const safe = hexes.map((hex) => parseHex(hex) ?? BLACK);
+  const lines = safe.map((hex, i) => `  --${name}-${i + 1}: ${hex}; /* ${formatRgb(hex)} · ${formatHsl(hex)} */`);
+  lines.push(`  --${name}-degradado: linear-gradient(90deg, ${safe.join(", ")});`);
   return `:root {\n${lines.join("\n")}\n}\n`;
+}
+
+export function designCss(hexes: string[], prefix: string): { gradient: string; mosaic: string; neon: string } {
+  const name = prefix.replace(/[^a-zA-Z0-9-_]/g, "").replace(/^-+/, "") || "meow";
+  const safe = hexes.map((hex) => parseHex(hex) ?? BLACK);
+  const gradient = `.${name}-degradado {\n  background: linear-gradient(90deg, ${safe.join(", ")});\n}\n`;
+  const tiles = safe.map((hex, i) => `.${name}-mosaico > :nth-child(${i + 1}) {\n  background: ${hex};\n}\n`).join("");
+  const mosaic = `.${name}-mosaico {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n}\n${tiles}`;
+  const neon = safe
+    .map(
+      (hex, i) =>
+        `.${name}-neon-${i + 1} {\n  background: #050505;\n  color: ${hex};\n  box-shadow: 0 0 18px ${hex};\n}\n`,
+    )
+    .join("");
+  return { gradient, mosaic, neon };
 }
 
 function clamp(n: number, a: number, b: number): number {
@@ -156,6 +180,24 @@ function targetsFor(mode: Harmony, base: number): { h: number; s: number; l: num
       return [22, 36, 50, 66, 80].map((L, i) => tone(base, 28 + i * 10, L));
     case "dividida":
       return map([0, 150, 210, 18, -20], s, (i) => l + (i - 2) * 6);
+    case "degradado":
+      return [22, 34, 48, 62, 78].map((L, i) => tone(base, 78 - i * 6, L));
+    case "neon":
+      return [0, 42, 168, 198, 312].map((d, i) => ({
+        h: (base + d) % 360,
+        s: 92,
+        l: i % 2 === 0 ? 58 : 66,
+      }));
+    case "mosaico":
+      return [0, 36, 78, 150, 210].map((d, i) => ({
+        h: (base + d) % 360,
+        s: 64 + (i % 3) * 8,
+        l: i % 2 === 0 ? 32 : 62,
+      }));
+    case "pastel":
+      return [0, 24, -22, 48, -46].map((d, i) => tone(base + d, 36, 74 + (i % 2) * 4));
+    case "tierra":
+      return [22, 34, 48, 78, 16].map((h, i) => tone(h, 38 + i * 6, 26 + i * 11));
     default:
       return Array.from({ length: 5 }, () =>
         tone(Math.random() * 360, 48 + Math.random() * 40, 32 + Math.random() * 40),

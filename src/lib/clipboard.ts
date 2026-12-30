@@ -22,6 +22,10 @@ export async function copyText(text: string): Promise<boolean> {
 
 export function downloadText(filename: string, text: string, type = "text/plain;charset=utf-8") {
   const blob = new Blob([text], { type });
+  downloadBlob(filename, blob);
+}
+
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

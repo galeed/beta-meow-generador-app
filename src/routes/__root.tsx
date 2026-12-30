@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const THEME_BOOT = `try{var t=localStorage.getItem("meow-gen-theme");if(t==="green"||t==="amber"||t==="cyan"||t==="mono")document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
+const THEME_BOOT = `try{var t=localStorage.getItem("meow-gen-theme");var ok={green:1,amber:1,cyan:1,mono:1,dracula:1,cappuccino:1};if(ok[t])document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
 
 export const Route = createRootRoute({
   head: () => ({

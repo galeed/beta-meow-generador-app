@@ -7,6 +7,7 @@ import {
   TEXT_SAMPLES,
   bestText,
   contrastRatio,
+  designCss,
   formatHsl,
   formatRgb,
   grade,
@@ -52,6 +53,8 @@ export function PalettePanel() {
   const { state, copy } = lab;
   const hexes = state.swatches.map((sw) => sw.hex);
   const css = paletteCss(hexes, state.prefix);
+  const designs = designCss(hexes, state.prefix);
+  const glow = state.harmony === "neon";
 
   return (
     <div className="space-y-3">
@@ -165,6 +168,44 @@ export function PalettePanel() {
           );
         })}
       </div>
+
+      <Panel title="DISEÑO // DEGRADADO, NEÓN Y MOSAICO" hint="Se arma con las cinco muestras">
+        <div
+          className="h-16 border border-border"
+          style={{ background: `linear-gradient(90deg, ${hexes.join(", ")})` }}
+          role="img"
+          aria-label="Degradado de la paleta"
+        />
+        <div className="mt-3 grid grid-cols-5">
+          {hexes.map((hex, index) => (
+            <div
+              key={hex + index}
+              className="flex h-16 items-end border border-border p-1 text-xs font-bold sm:h-20"
+              style={{
+                background: glow ? "#050505" : hex,
+                color: glow ? hex : bestText(hex),
+                boxShadow: glow ? `inset 0 0 18px ${hex}` : undefined,
+              }}
+            >
+              0{index + 1}
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Btn flash={state.copiedId === "css-gradient"} onClick={() => copy("css-gradient", designs.gradient, "DEGRADADO COPIADO")}>
+            <Copy className="size-4" aria-hidden />
+            DEGRADADO
+          </Btn>
+          <Btn flash={state.copiedId === "css-mosaic"} onClick={() => copy("css-mosaic", designs.mosaic, "MOSAICO COPIADO")}>
+            <Copy className="size-4" aria-hidden />
+            MOSAICO
+          </Btn>
+          <Btn flash={state.copiedId === "css-neon"} onClick={() => copy("css-neon", designs.neon, "NEÓN COPIADO")}>
+            <Copy className="size-4" aria-hidden />
+            NEÓN
+          </Btn>
+        </div>
+      </Panel>
 
       <Panel title="CONTRASTE // FONDO × TEXTO" hint="AA 4.5 · AAA 7 · AA G 3 texto grande">
         <div className="min-w-0 overflow-x-auto">

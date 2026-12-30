@@ -14,8 +14,8 @@ import { ASCII_LAYOUTS, toAnsi, renderAscii, type AsciiColorMode, type AsciiLayo
 import { CSS_KINDS, DEFAULT_CSS, KIND_PRESET, buildPiece, fullDocument, type CssDesign, type CssKind } from "@/lib/css-studio";
 import { copyText, downloadText } from "@/lib/clipboard";
 
-export type LabId = "paleta" | "ascii" | "css";
-export type ThemeId = "green" | "amber" | "cyan" | "mono";
+export type LabId = "paleta" | "ascii" | "css" | "svg" | "tabla" | "js" | "git";
+export type ThemeId = "green" | "amber" | "cyan" | "mono" | "dracula" | "cappuccino";
 
 const STORE_KEY = "meow-gen-state";
 const THEME_KEY = "meow-gen-theme";
@@ -108,8 +108,8 @@ function sanitize(raw: unknown): Persisted {
     swatches: next,
     harmony: isOneOf(data.harmony, HARMONIES.map((h) => h.id)) ? data.harmony : INITIAL.harmony,
     prefix: clip(data.prefix, "meow", 24) || "meow",
-    theme: isOneOf(data.theme, ["green", "amber", "cyan", "mono"] as const) ? data.theme : "green",
-    lab: isOneOf(data.lab, ["paleta", "ascii", "css"] as const) ? data.lab : "paleta",
+    theme: isOneOf(data.theme, ["green", "amber", "cyan", "mono", "dracula", "cappuccino"] as const) ? data.theme : "green",
+    lab: isOneOf(data.lab, ["paleta", "ascii", "css", "svg", "tabla", "js", "git"] as const) ? data.lab : "paleta",
     active: clamp(data.active, 0, 4, 0),
     asciiText: clip(data.asciiText, "MEOW", 42),
     asciiLayout: isOneOf(data.asciiLayout, ASCII_LAYOUTS.map((l) => l.id)) ? data.asciiLayout : "gato",
@@ -150,6 +150,7 @@ type LabContextValue = {
   downloadAscii: (colored: boolean) => void;
   copyPiece: (part: "html" | "css" | "both") => void;
   downloadPiece: () => void;
+  note: (notice: string) => void;
 };
 
 const LabContext = createContext<LabContextValue | null>(null);
@@ -343,6 +344,8 @@ export function LabProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, notice: "HTML DESCARGADO" }));
   };
 
+  const note = (notice: string) => setState((s) => ({ ...s, notice }));
+
   useEffect(() => {
     function typingTarget(target: EventTarget | null): boolean {
       if (!(target instanceof HTMLElement)) return false;
@@ -361,10 +364,11 @@ export function LabProvider({ children }: { children: ReactNode }) {
         setState((cur) => ({ ...cur, help: !cur.help }));
         return;
       }
-      if (event.altKey && /^[123]$/.test(event.key)) {
+      if (event.altKey && /^[1-7]$/.test(event.key)) {
         event.preventDefault();
-        const lab: LabId = event.key === "1" ? "paleta" : event.key === "2" ? "ascii" : "css";
-        setState((cur) => ({ ...cur, lab, help: false, notice: lab.toUpperCase() }));
+        const order: LabId[] = ["paleta", "ascii", "css", "svg", "tabla", "js", "git"];
+        const next = order[Number(event.key) - 1];
+        setState((cur) => ({ ...cur, lab: next, help: false, notice: next.toUpperCase() }));
         return;
       }
       if (s.help || typingTarget(event.target)) return;
@@ -427,7 +431,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
           event.preventDefault();
           downloadAscii(false);
         }
-      } else if (event.key === "c" || event.key === "C") {
+      } else if (s.lab === "css" && (event.key === "c" || event.key === "C")) {
         event.preventDefault();
         copyPiece("both");
       }
@@ -467,6 +471,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
     downloadAscii,
     copyPiece,
     downloadPiece,
+    note,
   };
 
   return <LabContext.Provider value={value}>{children}</LabContext.Provider>;

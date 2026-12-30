@@ -2,8 +2,8 @@ import { i as __toESM, n as __exportAll } from "../_runtime.mjs";
 import { K as require_react, _ as createFileRoute, b as require_jsx_runtime, d as Scripts, f as HeadContent, g as lazyRouteComponent, h as Outlet, m as createRouter, v as createRootRoute, y as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
 import { n as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-RHLABhfp.js
-var router_RHLABhfp_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
+//#region node_modules/.nitro/vite/services/ssr/assets/router-yOd7dv_Q.js
+var router_yOd7dv_Q_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
@@ -331,8 +331,8 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-BYBFJ4_x.css";
-var THEME_BOOT = `try{var t=localStorage.getItem("meow-gen-theme");if(t==="green"||t==="amber"||t==="cyan"||t==="mono")document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
+var styles_default = "/assets/styles-C3UriwW6.css";
+var THEME_BOOT = `try{var t=localStorage.getItem("meow-gen-theme");var ok={green:1,amber:1,cyan:1,mono:1,dracula:1,cappuccino:1};if(ok[t])document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
 var Route$1 = createRootRoute({
 	head: () => ({
 		meta: [
@@ -394,7 +394,7 @@ var Route$1 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter = () => import("./routes-C1broFwe.mjs");
+var $$splitComponentImporter = () => import("./routes-DIQVjvjE.mjs");
 var rootRouteChildren = { IndexRoute: createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter, "component") }).update({
 	id: "/",
 	path: "/",
@@ -409,4 +409,4 @@ function getRouter() {
 	});
 }
 //#endregion
-export { getRouter, router_RHLABhfp_exports as t };
+export { getRouter, router_yOd7dv_Q_exports as t };

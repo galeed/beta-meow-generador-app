@@ -61,6 +61,36 @@
   --c-glow: #ffffff26;
 }
 
+[data-theme="dracula"] {
+  --c-bg: #110e1b;
+  --c-card: #191428;
+  --c-card-hover: #221c38;
+  --c-fg: #bd93f9;
+  --c-dim: #8f74c4;
+  --c-bright: #d6bbfb;
+  --c-accent: #ff79c6;
+  --c-border: #3b2c59;
+  --c-border-active: #bd93f9;
+  --c-status: #08060e;
+  --c-ink: #05030a;
+  --c-glow: #bd93f940;
+}
+
+[data-theme="cappuccino"] {
+  --c-bg: #1b1411;
+  --c-card: #251c18;
+  --c-card-hover: #322620;
+  --c-fg: #f5e6d3;
+  --c-dim: #a88e79;
+  --c-bright: #ffffff;
+  --c-accent: #e69a58;
+  --c-border: #4a352c;
+  --c-border-active: #e69a58;
+  --c-status: #0e0a08;
+  --c-ink: #090705;
+  --c-glow: #e69a5840;
+}
+
 @theme inline {
   --color-bg: var(--c-bg);
   --color-card: var(--c-card);
@@ -137,6 +167,20 @@
 
 .meow-flash {
   animation: meow-flash 280ms ease-out;
+}
+
+.art-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    color-mix(in srgb, var(--c-ink) 55%, transparent) 3px
+  );
+  opacity: 0.4;
 }
 
 .scanlines {
